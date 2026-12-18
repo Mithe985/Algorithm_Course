@@ -1,0 +1,60 @@
+#include<bits/stdc++.h>
+using namespace std;
+
+int g[100][100], p[100];
+
+bool bfs(int s,int t,int n)
+{
+    bool vis[100]={0};
+    queue<int>q;
+    q.push(s); vis[s]=1; p[s]=-1;
+
+    while(!q.empty())
+    {
+        int u=q.front(); q.pop();
+
+        for(int v=0;v<n;v++)
+            if(!vis[v]&&g[u][v])
+                p[v]=u,vis[v]=1,q.push(v);
+    }
+    return vis[t];
+}
+
+int maxFlow(int s,int t,int n)
+{
+    int flow=0;
+
+    while(bfs(s,t,n))
+    {
+        int f=1e9;
+
+        for(int v=t;v!=s;v=p[v])
+            f=min(f,g[p[v]][v]);
+
+        for(int v=t;v!=s;v=p[v])
+            g[p[v]][v]-=f,g[v][p[v]]+=f;
+
+        flow+=f;
+    }
+    return flow;
+}
+
+int main()
+{
+    int n,e;
+    cin>>n>>e;
+
+    while(e--)
+    {
+        int u,v,c;
+        cin>>u>>v>>c;
+        g[u][v]=c;
+    }
+
+    int s,t;
+    cin>>s>>t;
+
+    cout<<maxFlow(s,t,n);
+
+    return 0;
+}
